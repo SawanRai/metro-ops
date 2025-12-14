@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KMRL - Kochi Metro Rail Limited</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="stylesheet.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode.min.js"></script>
+
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-train fa-2x"></i>
+                <h1>Kochi Metro Rail Limited</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="#"><i class="fas fa-map-marked-alt"></i> Routes</a></li>
+                    <li><a href="#"><i class="fas fa-ticket-alt"></i> Tickets</a></li>
+                    <li><a href="#"><i class="fas fa-info-circle"></i> Service Status</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="metrics">
+            <div class="metric-card">
+                <i class="fas fa-train fa-2x" style="color: var(--primary);"></i>
+                <div class="metric-value">25</div>
+                <div class="metric-title">Active Trains</div>
+            </div>
+            <div class="metric-card">
+                <i class="fas fa-users fa-2x" style="color: var(--primary);"></i>
+                <div class="metric-value">87%</div>
+                <div class="metric-title">Average Occupancy</div>
+            </div>
+            <div class="metric-card">
+                <i class="fas fa-clock fa-2x" style="color: var(--primary);"></i>
+                <div class="metric-value">99.5%</div>
+                <div class="metric-title">Punctuality</div>
+            </div>
+            <div class="metric-card">
+                <i class="fas fa-wrench fa-2x" style="color: var(--primary);"></i>
+                <div class="metric-value">3</div>
+                <div class="metric-title">Trains Under Maintenance</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <h2><i class="fas fa-info-circle"></i> Service Status</h2>
+                <div class="status-item">
+                    <p><span class="status-indicator status-active"></span> Aluva - Maharaja's College</p>
+                    <p class="status-detail">Normal Service | 2-3 min intervals</p>
+                </div>
+                <div class="status-item">
+                    <p><span class="status-indicator status-active"></span> Maharaja's College - Pettah</p>
+                    <p class="status-detail">Normal Service | 3-4 min intervals</p>
+                </div>
+                <div class="status-item">
+                    <p><span class="status-indicator status-maintenance"></span> JLN Stadium - Petta</p>
+                    <p class="status-detail">Maintenance Work | 10 min intervals</p>
+                </div>
+                
+                <h2 style="margin-top: 20px;"><i class="fas fa-chart-line"></i> Train Fitness Metrics</h2>
+                <canvas id="fitnessChart" height="200"></canvas>
+                
+                <h2 style="margin-top: 20px;"><i class="fas fa-bullhorn"></i> Announcements</h2>
+                <div class="status-item">
+                    <p><i class="fas fa-exclamation-circle" style="color: var(--warning);"></i> Extended services on Sunday due to festival</p>
+                </div>
+                <div class="status-item">
+                    <p><i class="fas fa-exclamation-circle" style="color: var(--warning);"></i> Mobile ticket scanning available at all stations</p>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="card full-width">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-map-marked-alt"></i> Live Train Map</div>
+                        <div class="card-actions">
+                            <button id="refreshMap"><i class="fas fa-sync-alt"></i> Refresh</button>
+                        </div>
+                    </div>
+                    <div class="map-container">
+                        <div class="metro-map" id="metroMap">
+                            <!-- Metro map will be drawn here with JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-train"></i> Available Trains</div>
+                        <div class="card-actions">
+                            <i class="fas fa-filter"></i>
+                        </div>
+                    </div>
+                    <div class="train-list" id="trainList">
+                        <!-- Train list will be populated with JS -->
+                    </div>
+                    <div class="train-details-panel" id="trainDetails">
+                        <h3>Train Details</h3>
+                        <div class="detail-row">
+                            <span class="detail-label">Mileage:</span>
+                            <span class="detail-value" id="detail-mileage">0 km</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Fitness Score:</span>
+                            <span class="detail-value" id="detail-fitness">0%</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Last Maintenance:</span>
+                            <span class="detail-value" id="detail-maintenance">-</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Branding:</span>
+                            <span class="detail-value" id="detail-branding">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-ticket-alt"></i> Generate Virtual Ticket</div>
+                    </div>
+                    <div class="ticket-container">
+                        <div class="form-group">
+                            <label for="fromStation">From Station:</label>
+                            <select id="fromStation">
+                                <option value="ALU">Aluva</option>
+                                <option value="MCS">Maharaja's College</option>
+                                <option value="JLN">JLN Stadium</option>
+                                <option value="PET">Pettah</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="toStation">To Station:</label>
+                            <select id="toStation">
+                                <option value="PET">Pettah</option>
+                                <option value="JLN">JLN Stadium</option>
+                                <option value="MCS">Maharaja's College</option>
+                                <option value="ALU">Aluva</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="passengerCount">Passengers:</label>
+                            <input type="number" id="passengerCount" min="1" max="10" value="1">
+                        </div>
+                        <button id="generateTicket"><i class="fas fa-qrcode"></i> Generate Ticket</button>
+                        <div id="qrcode"></div>
+                        <div class="ticket-info" id="ticketInfo">
+                            Select stations and generate your ticket
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chatbot" id="chatbot">
+        <div class="chat-header">
+            <h3>KMRL Assistant</h3>
+            <i class="fas fa-times" id="closeChat"></i>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                Hello! I'm your KMRL virtual assistant. How can I help you today?
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Type your message...">
+            <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <div class="chatbot-toggle" id="chatbotToggle">
+        <i class="fas fa-comments"></i>
+    </div>
+
+<script src="app.js"></script>
+</body>
+</html>
